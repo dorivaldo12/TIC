@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klimata - Previsão de Tempo </title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-theme="light">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-cloud-sun"></i>
+                <span>Klimata</span>
+            </div>
+            
+            <div class="nav-menu" id="nav-menu">
+               <a href="javascript:void(0)" class="nav-link active" onclick="navigateTo('home')">
+                    <i class="fas fa-home"></i> Início
+                </a>
+                <a href="#" class="nav-link" onclick="navigateTo('forecast')">
+                    <i class="fas fa-calendar-alt"></i> Previsão
+                </a>
+                <a href="#" class="nav-link" onclick="navigateTo('history')">
+                    <i class="fas fa-history"></i> Histórico
+                </a>
+                <a href="#" class="nav-link" onclick="navigateTo('favorites')">
+                    <i class="fas fa-star"></i> Favoritos
+                </a>
+            </div>
+            
+            <div class="nav-controls">
+                <div class="lang-toggle">
+                    <button onclick="changeLanguage('pt')" class="lang-btn active-lang">PT</button>
+                    <span>|</span>
+                    <button onclick="changeLanguage('en')" class="lang-btn">EN</button>
+                </div>
+                
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <div class="user-menu" id="user-menu">
+                    <button class="user-btn" onclick="toggleUserMenu(event)">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="username-display">Entrar</span>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown" style="display: none;">
+                       <a href="javascript:void(0)" onclick="showAuthModal()">Login / Registro</a>
+                        <a href="#" onclick="logout()">Sair</a>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="hamburger" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1>Previsão do Tempo</h1>
+                    <p>Descubra o clima em tempo real para qualquer cidade do mundo</p>
+                    
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                           <input type="text" id="city-search" placeholder="Buscar cidade...">
+<button onclick="searchWeather()" class="search-btn">
+    <i class="fas fa-arrow-right"></i>
+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="current-weather" class="weather-card" style="display: none;">
+                <div class="weather-header">
+                    <div class="weather-location">
+                        <h2 id="city-name">--</h2>
+                        <p id="date-time">--</p>
+                    </div>
+                    <button onclick="addToFavorites()" class="fav-btn" id="fav-btn">
+                        <i class="far fa-star"></i>
+                    </button>
+                </div>
+                
+                <div class="weather-main">
+                    <div class="weather-icon-container">
+                        <img id="weather-icon" src="" alt="Weather Icon">
+                        <p id="weather-description">--</p>
+                    </div>
+                    <div class="weather-temp">
+                        <span id="temperature">--</span>
+                        <span class="degree">°C</span>
+                    </div>
+                </div>
+                
+                <div class="weather-details">
+                    <div class="detail-card">
+                        <i class="fas fa-temperature-high"></i>
+                        <div>
+                            <span class="detail-label">Sensação</span>
+                            <span id="feels-like" class="detail-value">--°C</span>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <i class="fas fa-tint"></i>
+                        <div>
+                            <span class="detail-label">Humidade</span>
+                            <span id="humidity" class="detail-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <i class="fas fa-wind"></i>
+                        <div>
+                            <span class="detail-label">Vento</span>
+                            <span id="wind-speed" class="detail-value">-- km/h</span>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <i class="fas fa-compress-arrows-alt"></i>
+                        <div>
+                            <span class="detail-label">Pressão</span>
+                            <span id="pressure" class="detail-value">-- hPa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="forecast-preview" class="forecast-section" style="display: none;">
+                <h3>Previsão 5 Dias</h3>
+                <div id="forecast-cards" class="forecast-cards"></div>
+            </div>
+        </div>
+        
+        <!-- Forecast Page -->
+        <div id="forecast-page" class="page">
+            <h1>Previsão Detalhada</h1>
+            <div id="detailed-forecast" class="detailed-forecast"></div>
+        </div>
+        
+        <!-- History Page -->
+        <div id="history-page" class="page">
+            <div class="history-header">
+                <h1>Histórico de Pesquisas</h1>
+                <button onclick="exportData('csv')" class="export-btn">
+                    <i class="fas fa-download"></i> Exportar CSV
+                </button>
+            </div>
+            <div id="history-table" class="history-table"></div>
+        </div>
+        
+        <!-- Favorites Page -->
+        <div id="favorites-page" class="page">
+            <h1>Cidades Favoritas</h1>
+            <div id="favorites-list" class="favorites-grid"></div>
+        </div>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAuthModal()">&times;</span>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Registrar</button>
+            </div>
+            
+            <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="submit-btn">Entrar</button>
+                <a href="#" class="forgot-password" onclick="showResetPassword()">Esqueceu a senha?</a>
+            </form>
+            
+            <form id="register-form" class="auth-form" style="display: none;" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" id="register-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="register-password" required minlength="6">
+                </div>
+                <button type="submit" class="submit-btn">Registrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy;  2026 Klimata </p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/translations.js"></script>
+    <script src="js/export.js"></script>
+</body>
+</html>
